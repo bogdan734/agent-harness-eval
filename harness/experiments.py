@@ -48,9 +48,11 @@ def summary(rows: list[dict]) -> dict:
                 out[model][variant] = {"passed": k, "tasks": n, "rate": k / n, "ci": wilson(k, n)}
         for a, b in (("one-shot", "agent + tests"), ("agent", "agent + tests")):
             pa, pb = by_variant[a], by_variant[b]
-            if pa and pb:
-                only_a = sum(pa[t] and not pb[t] for t in pa)
-                only_b = sum(pb[t] and not pa[t] for t in pa)
+            # A resumed run saves after every task, so the second variant may be only partly done.
+            both = pa.keys() & pb.keys()
+            if both:
+                only_a = sum(pa[t] and not pb[t] for t in both)
+                only_b = sum(pb[t] and not pa[t] for t in both)
                 out[model][f"{a} vs {b}"] = {"only_first": only_a, "only_second": only_b, "p": mcnemar(only_a, only_b)}
     return out
 
