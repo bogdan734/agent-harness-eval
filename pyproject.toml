@@ -1,0 +1,14 @@
+[project]
+name = "agent-harness-eval"
+version = "0.1.0"
+description = "A minimal coding agent on local models, scored on hidden tests with confidence intervals."
+requires-python = ">=3.11"
+license = "Apache-2.0"
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["tasks"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,1 @@
+`percent_change(50, 75)` returns 0.5, but the function promises a percentage: 50.0. A change from a negative value must use its absolute size: `percent_change(-50, -25)` is 50.0. A change from 0 is undefined and must raise ValueError.
