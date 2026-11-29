@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset='utf-8'><title>agent-harness-eval</title><link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap'><style>
+:root{--bg:#08060F;--panel:#0D0A1A;--line:#221B45;--ink:#F5EFE6;--muted:#A39FCB;--gold:#C8A040;--cyan:#22D3EE;--violet:#A78BFA}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg)}
+body{width:1600px;height:2000px;padding:72px 72px 56px;color:var(--ink);font:400 26px/1.45 'Inter',system-ui,sans-serif;display:flex;flex-direction:column;gap:28px}
+header{display:flex;flex-direction:column;gap:14px;padding-bottom:8px}
+.who{font:500 22px 'JetBrains Mono',monospace;color:var(--muted)}
+h1{font:700 76px/1.02 'Inter Tight','Inter',sans-serif;letter-spacing:-0.02em;margin:0;text-wrap:balance}
+h1 em{font-style:normal;color:var(--gold)}
+.sub{font-size:30px;color:var(--muted);max-width:1300px}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:24px;flex:1;min-height:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px 34px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.panel h2{font:600 30px 'Inter Tight','Inter',sans-serif;margin:0;color:var(--ink)}
+.panel p{margin:0}.hl{color:var(--gold);font-weight:600}.c{color:var(--cyan)}
+.wide{grid-column:1/-1}
+.chart img{flex:1;min-height:0;width:100%;object-fit:contain;display:block}
+ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+ol li{display:flex;gap:16px;align-items:flex-start}
+ol li::before{counter-increment:s;content:counter(s);flex:none;width:44px;height:44px;border-radius:22px;border:2px solid var(--gold);color:var(--gold);font:600 22px/40px 'JetBrains Mono',monospace;text-align:center}
+pre{margin:0;background:#05040A;border:1px solid var(--line);border-radius:14px;padding:22px 24px;font:400 21px/1.5 'JetBrains Mono',monospace;color:var(--ink);white-space:pre-wrap}
+pre .k{color:var(--violet)}pre .s{color:var(--gold)}pre .m{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:23px}
+th{font-weight:500;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.n{text-align:right}tr.bad td{color:var(--gold)}
+.eq{font:500 26px 'JetBrains Mono',monospace;color:var(--ink);background:#05040A;border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+footer{display:flex;justify-content:space-between;font:500 22px 'JetBrains Mono',monospace;color:var(--muted)}
+</style></head><body><header><div class='who'>Bohdan Havryliuk · github.com/bogdan734/agent-harness-eval</div><h1>Small local models: <em>one&nbsp;reply</em> beats the agent loop</h1><div class='sub'>qwen2.5-coder:7b and llama3.1:8b on twenty bug-fix tasks with hidden tests, measured three ways.</div></header><div class='grid'>
+<style>.grid{grid-template-rows:auto minmax(0,1fr) auto}td:first-child{white-space:normal}</style>
+<div class='panel'><h2>The setup</h2><ol>
+<li><span><span class='hl'>20</span> single-file Python bugs, each with a short report, one visible test and hidden tests.</span></li>
+<li><span>Three ways to fix: one reply with the file in the prompt, a JSON tool loop, the loop plus a tool that runs the visible test.</span></li>
+<li><span>Graded on the hidden tests, with a Wilson interval on every rate and McNemar on every pair.</span></li></ol></div>
+<div class='panel'><h2>The verdict</h2>
+<p>One reply solved <span class='hl'>65 to 70%</span> of the tasks. The loop solved <span class='hl'>15 to 25%</span>, with or without test feedback.</p>
+<p>No task was solved by the loop and missed by one reply: 10 to 0 and 9 to 0, p = 0.002 and 0.004.</p></div>
+<div class='panel wide chart'><h2>Tasks solved on hidden tests, % with 95% intervals</h2><img src='pass_rate.png'></div>
+<div class='panel'><h2>What went wrong in the loop</h2><table>
+<tr><th>from the tool logs</th><th>both models</th></tr>
+<tr><td>changed a file before reading it</td><td class='n hl'>15 to 20 of 20</td></tr>
+<tr><td>tool calls that failed</td><td class='n'>51 to 82%</td></tr>
+<tr><td>edits whose old text was not in the file</td><td class='n'>40 to 78%</td></tr>
+<tr><td>same call three times in a row</td><td class='n'>9 to 14 of 20</td></tr>
+<tr><td>green visible test that was a real fix</td><td class='n'>8 of 19</td></tr></table></div>
+<div class='panel'><h2>The catch</h2>
+<p>One reply starts with the file in its prompt. The loop starts with file names and leaves the reading to the model, and these models <span class='hl'>edit first</span>.</p>
+<p>Two models of 7 to 8B on a T4, 20 tasks, a deliberately minimal loop. A larger model or a better harness may tell another story.</p></div>
+</div><footer><span>python -m harness.experiments · python -m harness.failures</span><span>Apache-2.0</span></footer></body></html>
