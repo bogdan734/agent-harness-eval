@@ -10,7 +10,7 @@ from harness.stats import mcnemar, wilson
 from harness.tasks import grade, load_tasks, prepare
 
 MODELS = ("qwen2.5-coder:7b", "llama3.1:8b")
-VARIANTS = ("one-shot", "agent", "agent + tests")
+VARIANTS = ("one-shot", "agent", "agent + tests", "agent + file")
 RESULTS = Path("results/results.json")
 
 
@@ -23,7 +23,7 @@ def attempt(model: str, variant: str, task) -> dict:
         if variant == "one-shot":
             run = one_shot(chat, task, workdir)
         else:
-            run = agent(chat, task, workdir, with_tests=variant == "agent + tests")
+            run = agent(chat, task, workdir, with_tests=variant == "agent + tests", with_file=variant == "agent + file")
         return {
             "task": task.name,
             "passed": grade(task, workdir),
@@ -47,7 +47,13 @@ def summary(rows: list[dict]) -> dict:
             if passed:
                 k, n = sum(passed.values()), len(passed)
                 out[model][variant] = {"passed": k, "tasks": n, "rate": k / n, "ci": wilson(k, n)}
-        for a, b in (("one-shot", "agent + tests"), ("agent", "agent + tests")):
+        pairs = (
+            ("one-shot", "agent + tests"),
+            ("agent", "agent + tests"),
+            ("one-shot", "agent + file"),
+            ("agent", "agent + file"),
+        )
+        for a, b in pairs:
             pa, pb = by_variant[a], by_variant[b]
             # A resumed run saves after every task, so the second variant may be only partly done.
             both = pa.keys() & pb.keys()

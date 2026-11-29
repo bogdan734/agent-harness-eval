@@ -160,3 +160,15 @@ def test_an_edit_that_changes_nothing_is_an_error(tmp_path):
     chat = _scripted([_call("edit_file", path="calendar_rules.py", old=same, new=same), _call("finish")])
     assert agent(chat, task, tmp_path, with_tests=False).bad_calls == 1
     assert chat.sent[1][-1]["content"] == "Result:\nerror: old and new are the same, the file would not change"
+
+
+def test_agent_with_the_file_starts_from_its_source_and_the_visible_test(tmp_path):
+    task = _by_name("leap_century")
+    prepare(task, tmp_path)
+    source, test = (tmp_path / task.module).read_text(), (tmp_path / "test_visible.py").read_text()
+    with_file, plain = _scripted([_call("finish")]), _scripted([_call("finish")])
+    agent(with_file, task, tmp_path, with_tests=False, with_file=True)
+    agent(plain, task, tmp_path, with_tests=False)
+    assert source in with_file.sent[0][1]["content"] and test in with_file.sent[0][1]["content"]
+    assert source not in plain.sent[0][1]["content"]
+    assert with_file.sent[0][0] == plain.sent[0][0]  # same tools, same rules

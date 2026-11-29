@@ -25,3 +25,10 @@ def test_an_attempt_row_keeps_the_tool_log(monkeypatch):
     row = attempt("any model", "agent", task)
     assert (row["passed"], row["steps"], row["reason"]) == (False, 2, "finished")
     assert len(row["log"]) == 1 and row["log"][0].startswith("read_file stats.py: def median")
+
+
+def test_summary_compares_the_loop_with_the_file_against_both_neighbours():
+    rows = [_row(v, "a", v != "agent") for v in ("one-shot", "agent", "agent + tests", "agent + file")]
+    out = summary(rows)["qwen2.5-coder:7b"]
+    assert out["agent vs agent + file"] == {"only_first": 0, "only_second": 1, "p": 1.0}
+    assert out["one-shot vs agent + file"]["only_first"] == 0

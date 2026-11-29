@@ -64,9 +64,10 @@ def one_shot(chat: Chat, task: Task, workdir: Path) -> Attempt:
     return attempt
 
 
-def agent(chat: Chat, task: Task, workdir: Path, with_tests: bool) -> Attempt:
+def agent(chat: Chat, task: Task, workdir: Path, with_tests: bool, with_file: bool = False) -> Attempt:
     """The loop: send the conversation, run the tool the model asks for, append the result, repeat until
-    it calls finish or MAX_STEPS runs out. with_tests offers run_tests, which runs test_visible.py."""
+    it calls finish or MAX_STEPS runs out. with_tests offers run_tests, which runs test_visible.py. with_file
+    puts the module and the visible test into the first message, as one-shot does, instead of their names."""
     tools = {name: usage for name, usage in TOOLS.items() if with_tests or name != "run_tests"}
     listing = "\n".join(f"- {name} {usage}" for name, usage in tools.items()).replace("FILE", task.module)
     example = json.dumps({"name": "read_file", "arguments": {"path": task.module}})
@@ -77,7 +78,7 @@ def agent(chat: Chat, task: Task, workdir: Path, with_tests: bool) -> Attempt:
             f"Tools:\n{listing}\n"
             'Reply with exactly one tool call as JSON and nothing else: {"name": "...", "arguments": {...}}',
         },
-        {"role": "user", "content": f"{task.issue}\n\nFiles: {task.module}, test_visible.py"},
+        {"role": "user", "content": f"{task.issue}\n\n{_files(task, workdir) if with_file else _names(task)}"},
     ]
     attempt = Attempt()
     while attempt.steps < MAX_STEPS:
@@ -113,6 +114,15 @@ def parse_call(reply: str) -> tuple[str, dict] | None:
             args = obj.get("arguments") or obj.get("parameters") or {}
             return obj["name"], args if isinstance(args, dict) else {}
     return None
+
+
+def _names(task: Task) -> str:
+    return f"Files: {task.module}, test_visible.py"
+
+
+def _files(task: Task, workdir: Path) -> str:
+    source, test = (workdir / task.module).read_text(), (workdir / "test_visible.py").read_text()
+    return f"File {task.module}:\n```python\n{source}```\n\nFile test_visible.py:\n```python\n{test}```"
 
 
 def _run_tool(name: str, args: dict, workdir: Path) -> str:
