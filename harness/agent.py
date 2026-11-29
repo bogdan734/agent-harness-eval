@@ -9,10 +9,10 @@ from harness.tasks import Task, run_tests
 
 OLLAMA = "http://localhost:11434/api/chat"
 MAX_STEPS = 12
-TOOLS = {
-    "read_file": '{"path": "stats.py"} - read a file of the project',
-    "edit_file": '{"path": "stats.py", "old": "exact text", "new": "replacement"} - replace text that occurs once',
-    "write_file": '{"path": "stats.py", "content": "the whole new file"} - replace a whole file',
+TOOLS = {  # FILE becomes the module of the task, so no example names a file the project does not have
+    "read_file": '{"path": "FILE"} - read a file of the project',
+    "edit_file": '{"path": "FILE", "old": "exact text", "new": "replacement"} - replace text that occurs once',
+    "write_file": '{"path": "FILE", "content": "the whole new file"} - replace a whole file',
     "run_tests": "{} - run test_visible.py with pytest",
     "finish": "{} - call when the bug is fixed",
 }
@@ -68,7 +68,8 @@ def agent(chat: Chat, task: Task, workdir: Path, with_tests: bool) -> Attempt:
     """The loop: send the conversation, run the tool the model asks for, append the result, repeat until
     it calls finish or MAX_STEPS runs out. with_tests offers run_tests, which runs test_visible.py."""
     tools = {name: usage for name, usage in TOOLS.items() if with_tests or name != "run_tests"}
-    listing = "\n".join(f"- {name} {usage}" for name, usage in tools.items())
+    listing = "\n".join(f"- {name} {usage}" for name, usage in tools.items()).replace("FILE", task.module)
+    example = json.dumps({"name": "read_file", "arguments": {"path": task.module}})
     messages = [
         {
             "role": "system",
@@ -86,7 +87,7 @@ def agent(chat: Chat, task: Task, workdir: Path, with_tests: bool) -> Attempt:
         call = parse_call(reply)
         if call is None or call[0] not in tools:
             attempt.bad_calls += 1
-            result = 'error: reply with one JSON tool call, e.g. {"name": "read_file", "arguments": {"path": "x.py"}}'
+            result = f"error: reply with one JSON tool call, e.g. {example}"
         elif call[0] == "finish":
             attempt.finished, attempt.reason = True, "finished"
             return attempt
@@ -133,5 +134,7 @@ def _run_tool(name: str, args: dict, workdir: Path) -> str:
     text = path.read_text()
     if text.count(old) != 1:
         return f"error: the old text occurs {text.count(old)} times in {path.name}, it must occur exactly once"
+    if old == new:
+        return "error: old and new are the same, the file would not change"
     path.write_text(text.replace(old, new))
     return f"edited {path.name}"

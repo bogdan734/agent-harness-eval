@@ -138,3 +138,22 @@ def test_edit_file_replaces_a_unique_snippet(tmp_path):
     )
     assert agent(chat, task, tmp_path, with_tests=False).bad_calls == 0
     assert grade(task, tmp_path)
+
+
+def test_tool_examples_name_the_file_of_the_task(tmp_path):
+    task = _by_name("leap_century")
+    prepare(task, tmp_path)
+    chat = _scripted(["no call", _call("finish")])
+    agent(chat, task, tmp_path, with_tests=True)
+    system, error = chat.sent[0][0]["content"], chat.sent[1][-1]["content"]
+    assert system.count('{"path": "calendar_rules.py"') == 3
+    assert "stats.py" not in system and '"calendar_rules.py"' in error and "x.py" not in error
+
+
+def test_an_edit_that_changes_nothing_is_an_error(tmp_path):
+    task = _by_name("leap_century")
+    prepare(task, tmp_path)
+    same = "return year % 4 == 0"
+    chat = _scripted([_call("edit_file", path="calendar_rules.py", old=same, new=same), _call("finish")])
+    assert agent(chat, task, tmp_path, with_tests=False).bad_calls == 1
+    assert chat.sent[1][-1]["content"] == "Result:\nerror: old and new are the same, the file would not change"
