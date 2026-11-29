@@ -25,7 +25,7 @@ class Attempt:
     finished: bool = False
     reason: str = ""  # finished, max_steps or answered
     bad_calls: int = 0  # replies that were not a valid tool call, or a tool call that failed
-    log: list[str] = field(default_factory=list)
+    log: list[str] = field(default_factory=list)  # per tool call: the tool, its file, the start of the result
 
 
 def ollama(model: str) -> Chat:
@@ -94,7 +94,8 @@ def agent(chat: Chat, task: Task, workdir: Path, with_tests: bool) -> Attempt:
         else:
             result = _run_tool(*call, workdir)
             attempt.bad_calls += result.startswith("error:")
-        attempt.log.append(f"{call[0] if call else '?'}: {result[:200]}")
+        label = " ".join(filter(None, [call[0], str(call[1].get("path", ""))])) if call else "?"
+        attempt.log.append(f"{label}: {result[:200]}")
         messages.append({"role": "user", "content": f"Result:\n{result}"})
     attempt.reason = "max_steps"
     return attempt

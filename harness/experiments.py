@@ -9,7 +9,7 @@ from harness.agent import agent, ollama, one_shot
 from harness.stats import mcnemar, wilson
 from harness.tasks import grade, load_tasks, prepare
 
-MODELS = ("qwen2.5-coder:7b", "llama3.1-8b-instruct-int4")
+MODELS = ("qwen2.5-coder:7b", "llama3.1:8b")
 VARIANTS = ("one-shot", "agent", "agent + tests")
 RESULTS = Path("results/results.json")
 
@@ -30,6 +30,7 @@ def attempt(model: str, variant: str, task) -> dict:
             "steps": run.steps,
             "reason": run.reason,
             "bad_calls": run.bad_calls,
+            "log": run.log,
             "seconds": time.perf_counter() - started,
         }
 

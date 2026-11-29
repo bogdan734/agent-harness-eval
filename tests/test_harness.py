@@ -70,6 +70,9 @@ def test_the_agent_loop_runs_tools_and_stops_on_finish(tmp_path):
     assert "def median" in chat.sent[1][-1]["content"]  # the file came back as a tool result
     assert chat.sent[3][-1]["content"].startswith("Result:\nPASSED")
     assert grade(task, tmp_path)
+    # one line per tool call: the tool, its file and the start of the result
+    assert [line.split(":")[0] for line in attempt.log] == ["read_file stats.py", "write_file stats.py", "run_tests"]
+    assert attempt.log[2].startswith("run_tests: PASSED")
 
 
 def test_paths_outside_the_project_are_refused(tmp_path):
