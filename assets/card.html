@@ -24,15 +24,15 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tab
 td.n{text-align:right}tr.bad td{color:var(--gold)}
 .eq{font:500 26px 'JetBrains Mono',monospace;color:var(--ink);background:#05040A;border:1px solid var(--line);border-radius:14px;padding:16px 20px}
 footer{display:flex;justify-content:space-between;font:500 22px 'JetBrains Mono',monospace;color:var(--muted)}
-</style></head><body><header><div class='who'>Bohdan Havryliuk · github.com/bogdan734/agent-harness-eval</div><h1>Small local models: <em>one&nbsp;reply</em> beats the agent loop</h1><div class='sub'>qwen2.5-coder:7b and llama3.1:8b on twenty bug-fix tasks with hidden tests, measured three ways.</div></header><div class='grid'>
+</style></head><body><header><div class='who'>Bohdan Havryliuk · github.com/bogdan734/agent-harness-eval</div><h1>Small local models: <em>one&nbsp;reply</em> beats the agent loop</h1><div class='sub'>qwen2.5-coder:7b and llama3.1:8b on twenty bug-fix tasks with hidden tests, measured four ways.</div></header><div class='grid'>
 <style>.grid{grid-template-rows:auto minmax(0,1fr) auto}td:first-child{white-space:normal}</style>
 <div class='panel'><h2>The setup</h2><ol>
 <li><span><span class='hl'>20</span> single-file Python bugs, each with a short report, one visible test and hidden tests.</span></li>
-<li><span>Three ways to fix: one reply with the file in the prompt, a JSON tool loop, the loop plus a tool that runs the visible test.</span></li>
+<li><span>Four ways to fix: one reply with the file in the prompt, a JSON tool loop, the loop plus a tool that runs the visible test, the loop with the file in its first prompt.</span></li>
 <li><span>Graded on the hidden tests, with a Wilson interval on every rate and McNemar on every pair.</span></li></ol></div>
 <div class='panel'><h2>The verdict</h2>
-<p>One reply solved <span class='hl'>65 to 70%</span> of the tasks. The loop solved <span class='hl'>15 to 25%</span>, with or without test feedback.</p>
-<p>No task was solved by the loop and missed by one reply: 10 to 0 and 9 to 0, p = 0.002 and 0.004.</p></div>
+<p>One reply solved <span class='hl'>65 to 70%</span> of the tasks. The loops solved <span class='hl'>15 to 25%</span>, with test feedback or with the file in the prompt.</p>
+<p>No task was solved by a loop and missed by one reply: 8 to 10 tasks against 0 in every pairing, p ≤ 0.008.</p></div>
 <div class='panel wide chart'><h2>Tasks solved on hidden tests, % with 95% intervals</h2><img src='pass_rate.png'></div>
 <div class='panel'><h2>What went wrong in the loop</h2><table>
 <tr><th>from the tool logs</th><th>both models</th></tr>
@@ -42,6 +42,6 @@ footer{display:flex;justify-content:space-between;font:500 22px 'JetBrains Mono'
 <tr><td>same call three times in a row</td><td class='n'>9 to 14 of 20</td></tr>
 <tr><td>green visible test that was a real fix</td><td class='n'>8 of 19</td></tr></table></div>
 <div class='panel'><h2>The catch</h2>
-<p>One reply starts with the file in its prompt. The loop starts with file names and leaves the reading to the model, and these models <span class='hl'>edit first</span>.</p>
+<p>Given the file up front, the loop's edits applied in 19 of 20 attempts and still fixed only 5. The loss sits in the <span class='hl'>JSON tool call</span> that carries the fix, not in reading.</p>
 <p>Two models of 7 to 8B on a T4, 20 tasks, a deliberately minimal loop. A larger model or a better harness may tell another story.</p></div>
 </div><footer><span>python -m harness.experiments · python -m harness.failures</span><span>Apache-2.0</span></footer></body></html>

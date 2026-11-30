@@ -30,6 +30,12 @@ def test_repeats_finds_the_same_call_with_the_same_result_three_times_in_a_row()
     assert not repeats(["b: y", "b: y", "a: x", "b: y"])
 
 
+def test_table_leaves_reading_blank_when_the_prompt_holds_the_file():
+    row = {"model": "m", "variant": "agent + file", "task": "t", "reason": "finished", "passed": False}
+    cells = table([row | {"log": ["edit_file m.py: edited m.py"]}]).splitlines()[-1].split(" | ")
+    assert cells[5] == "—"
+
+
 def test_table_counts_calls_and_behaviours_per_model_and_variant():
     failed_edit = "edit_file m.py: error: the old text occurs 0 times in m.py, it must occur exactly once"
     row = {"model": "m", "variant": "agent + tests", "task": "t", "reason": "finished"}

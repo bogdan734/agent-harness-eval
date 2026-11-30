@@ -63,7 +63,8 @@ def table(rows: list[dict]) -> str:
             str(len(calls)),
             f"{failed / len(calls):.0%}",
             f"{calls.count('old text not in the file') / len(calls):.0%}",
-            f"{sum(edits_unread(a['log']) for a in attempts)} of {len(attempts)}",
+            # with the file in its first prompt the model has read it before any call
+            "—" if variant == "agent + file" else f"{sum(edits_unread(a['log']) for a in attempts)} of {len(attempts)}",
             f"{sum(repeats(a['log']) for a in attempts)} of {len(attempts)}",
             str(len(after_pass)),
             str(sum(a["passed"] for a in after_pass)),
